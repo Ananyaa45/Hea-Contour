@@ -5,6 +5,7 @@ import { TernaryPhaseDiagram } from './components/TernaryPhaseDiagram';
 import { RandomAlloyTable } from './components/RandomAlloyTable';
 import { OptimizationResults } from './components/OptimizationResults';
 import { AnalyticsVisualizations } from './components/AnalyticsVisualizations';
+import { ResearchAssistant } from './components/ResearchAssistant';
 import { useRealTimeCalculation } from './hooks/useRealTimeCalculation';
 import { calculateAlloyProperties } from './services/alloyCalculator';
 
@@ -162,7 +163,7 @@ export default function App() {
 
         {/* Desktop Navigation Link Tabs */}
         <nav style={{ display: 'none', gap: '24px', alignItems: 'center' }} className="md-flex">
-          {['home', 'explore', 'optimize', 'analyze'].map(tab => (
+          {['home', 'explore', 'optimize', 'analyze', 'assistant'].map(tab => (
             <button
               key={tab}
               className="btn-secondary"
@@ -182,7 +183,7 @@ export default function App() {
               }}
               onClick={() => setActiveTab(tab)}
             >
-              {tab === 'home' ? 'Dashboard' : tab}
+              {tab === 'home' ? 'Dashboard' : tab === 'assistant' ? 'AI Research' : tab}
             </button>
           ))}
         </nav>
@@ -222,7 +223,7 @@ export default function App() {
           gap: '12px',
           zIndex: 99
         }} className="md-hidden">
-          {['home', 'explore', 'optimize', 'analyze'].map(tab => (
+          {['home', 'explore', 'optimize', 'analyze', 'assistant'].map(tab => (
             <button
               key={tab}
               className="btn-secondary"
@@ -236,7 +237,7 @@ export default function App() {
                 setMobileMenuOpen(false);
               }}
             >
-              {tab.toUpperCase()}
+              {tab === 'assistant' ? 'AI RESEARCH' : tab.toUpperCase()}
             </button>
           ))}
         </div>
@@ -620,6 +621,14 @@ export default function App() {
             setData={setData}
           />
         )}
+
+        {activeTab === 'assistant' && (
+          <ResearchAssistant
+            setComp={setComp}
+            setData={setData}
+            onInspectDashboard={() => setActiveTab('home')}
+          />
+        )}
       </main>
 
       {/* Floating Bottom Nav (Mobile Only) */}
@@ -641,7 +650,8 @@ export default function App() {
           { id: 'home', label: 'Home', icon: 'dashboard' },
           { id: 'explore', label: 'Explore', icon: 'query_stats' },
           { id: 'optimize', label: 'Optimize', icon: 'science' },
-          { id: 'analyze', label: 'Analyze', icon: 'description' }
+          { id: 'analyze', label: 'Analyze', icon: 'description' },
+          { id: 'assistant', label: 'AI Agent', icon: 'psychology' }
         ].map(tab => {
           const isActive = activeTab === tab.id;
           return (

@@ -552,3 +552,35 @@ def find_similar(req: PredictionRequest, top_k: int = 5):
 
     ranked.sort(key=lambda x: x["distance"])
     return {"similar": ranked[:top_k]}
+
+
+@app.post("/api/agent/research")
+@app.post("/agent/research")
+def agent_research(req: dict):
+    """
+    Run bounded, constraint-aware alloy discovery coupled to the physics & KNN ML backend.
+    Validates supported elements, atomic % bounds, and returns reliability/OOD flags.
+    """
+    if not _model.get("X_ys"):
+        if not train_models():
+            raise HTTPException(503, "Model not available — CSV missing or unreadable.")
+
+    from pydantic import ValidationError
+    from backend.agents.schemas import ResearchRequest
+    from backend.agents.orchestrator import run_research_agent
+
+    try:
+        parsed_req = ResearchRequest(**req)
+        response = run_research_agent(parsed_req)
+        return response.model_dump()
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.errors())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.post("/api/agent/chat")
+@app.post("/agent/chat")
+def agent_chat(req: dict):
+    """Conversational wrapper around the HEA research agent accepting chat history."""
+    return agent_research(req)
