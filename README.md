@@ -72,3 +72,14 @@ npm run build
 ## Vercel Deployment
 
 `vercel.json` routes `/api/(.*)` to `api/index.py` (which re-exports `backend.main.app`) and bundles `hea_database.csv`.
+
+### Enable the OpenAI research agent on Vercel
+
+1. Create an API key in your OpenAI developer account.
+2. Open **Vercel → your HEA Contour project → Settings → Environment Variables**.
+3. Add `OPENAI_API_KEY` with the API key as its value. Select **Production**, and also **Preview** / **Development** if you want the agent enabled in those deployments.
+4. Optionally add `HEA_LLM_MODEL` (defaults to `gpt-4o-mini`). The model must support Chat Completions tool calling.
+5. Save the variables and **redeploy** the latest deployment. Environment variable changes do not affect an already-built deployment until it is redeployed.
+6. Open the Research Assistant tab. Its provider status panel checks `GET /api/agent/status`; this endpoint reports only whether a key is configured and the model name. It never returns the key.
+
+The key is read only by the FastAPI backend. Do **not** add it to a `VITE_*` variable, React code, browser storage, or commit it to Git. If no key is configured, research continues using the deterministic scientific planner. The local `.env.example` documents the supported settings; copy it to `.env` for local development and keep `.env` out of version control.
