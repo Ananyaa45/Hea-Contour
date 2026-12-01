@@ -554,6 +554,17 @@ def find_similar(req: PredictionRequest, top_k: int = 5):
     return {"similar": ranked[:top_k]}
 
 
+@app.get("/api/agent/status")
+def agent_status():
+    """Expose safe LLM configuration status without returning secrets."""
+    return {
+        "provider": "openai",
+        "configured": bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("HEA_LLM_API_KEY")),
+        "model": os.environ.get("HEA_LLM_MODEL", "gpt-4o-mini"),
+        "mode_without_key": "scientific_planner",
+    }
+
+
 @app.post("/api/agent/research")
 @app.post("/agent/research")
 def agent_research(req: dict):
