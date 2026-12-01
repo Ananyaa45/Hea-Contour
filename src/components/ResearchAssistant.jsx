@@ -118,6 +118,7 @@ export function ResearchAssistant({ setComp, setData, onInspectDashboard }) {
   const [chartMode, setChartMode] = useState('properties'); // 'properties' | 'tradeoff'
   const [showTrace, setShowTrace] = useState(true);
   const [loadedFormulaNotice, setLoadedFormulaNotice] = useState(null);
+  const [llmStatus, setLlmStatus] = useState(null);
 
   // Research history persisted in localStorage
   const [history, setHistory] = useState(() => {
@@ -128,6 +129,13 @@ export function ResearchAssistant({ setComp, setData, onInspectDashboard }) {
       return [];
     }
   });
+
+  useEffect(() => {
+    fetch('/api/agent/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => setLlmStatus(payload))
+      .catch(() => setLlmStatus(null));
+  }, []);
 
   useEffect(() => {
     fetch('/api/elements')
@@ -299,6 +307,24 @@ export function ResearchAssistant({ setComp, setData, onInspectDashboard }) {
 
   return (
     <div className="dashboard-grid" style={{ alignItems: 'start' }}>
+      {/* LLM provider status (never exposes the API key) */}
+      <aside style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="glass-panel" style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <div style={{ fontSize: '12px', fontWeight: 700 }}>AI Provider · OpenAI</div>
+          <div style={{ fontSize: '11px', color: 'var(--on-surface-variant)' }}>
+            {llmStatus?.configured
+              ? `API key configured · ${llmStatus.model || 'gpt-4o-mini'}`
+              : llmStatus
+                ? 'API key not configured · using built-in scientific planner'
+                : 'Checking server AI configuration…'}
+          </div>
+          {!llmStatus?.configured && llmStatus && (
+            <div style={{ fontSize: '10px', color: 'var(--on-surface-variant)' }}>
+              Add OPENAI_API_KEY in Vercel → Project → Settings → Environment Variables, then redeploy.
+            </div>
+          )}
+        </div>
+      </aside>
       {/* Left Sidebar: History & Constraints */}
       <aside style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* Research History */}
